@@ -5,22 +5,18 @@ Django settings for otica_backend project - PRODUCTION
 from pathlib import Path
 import os
 from datetime import timedelta
+from decouple import config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-production-secret-key-change-this-in-production'
+SECRET_KEY = config('SECRET_KEY')  # Remover default para forçar configuração
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = config('DEBUG', default=False, cast=bool)
 
-ALLOWED_HOSTS = [
-    'oticahospitaldosoculos.com.br',
-    '147.93.33.122',
-    'localhost',
-    '127.0.0.1',
-]
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='oticahospitaldosoculos.com.br,147.93.33.122').split(',')
 
 # Application definition
 INSTALLED_APPS = [
@@ -32,12 +28,14 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'corsheaders',
     'rest_framework',
+    'compressor',
     'otica_app',
 ]
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -70,11 +68,11 @@ WSGI_APPLICATION = 'otica_backend.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'otica_db',
-        'USER': 'otica_user',
-        'PASSWORD': 'otica_password_2024',
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'NAME': config('DB_NAME', default='otica_db'),
+        'USER': config('DB_USER', default='otica_user'),
+        'PASSWORD': config('DB_PASSWORD', default='otica_password_2024'),
+        'HOST': config('DB_HOST', default='localhost'),
+        'PORT': config('DB_PORT', default='5432'),
     }
 }
 
@@ -105,11 +103,11 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 STATIC_URL = '/otica2/static/'
-STATIC_ROOT = '/opt/otica/staticfiles'
+STATIC_ROOT = config('STATIC_ROOT', default='/opt/otica/staticfiles')
 
 # Media files
 MEDIA_URL = '/otica2/media/'
-MEDIA_ROOT = '/opt/otica/media'
+MEDIA_ROOT = config('MEDIA_ROOT', default='/opt/otica/media')
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -152,20 +150,10 @@ SIMPLE_JWT = {
     'JTI_CLAIM': 'jti',
 }
 
-# CORS settings
-CORS_ALLOWED_ORIGINS = [
-    "http://oticahospitaldosoculos.com.br",
-    "https://oticahospitaldosoculos.com.br",
-    "http://147.93.33.122",
-    "https://147.93.33.122",
-]
+# CORS settings - Restrito para produção
+CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='https://oticahospitaldosoculos.com.br,https://www.oticahospitaldosoculos.com.br').split(',')
 
-CSRF_TRUSTED_ORIGINS = [
-    "http://oticahospitaldosoculos.com.br",
-    "https://oticahospitaldosoculos.com.br",
-    "http://147.93.33.122",
-    "https://147.93.33.122",
-]
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='https://oticahospitaldosoculos.com.br,https://www.oticahospitaldosoculos.com.br').split(',')
 
 # Security settings for production
 SECURE_BROWSER_XSS_FILTER = True
@@ -183,19 +171,60 @@ CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
 
-# Logging
+# Logging - Criar diretório automaticamente
+LOG_DIR = config('LOG_DIR', default='/opt/otica/logs')
+os.makedirs(LOG_DIR, exist_ok=True)
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
+            'style': '{',
+        },
+        'simple': {
+            'format': '{levelname} {message}',
+            'style': '{',
+        },
+    },
     'handlers': {
         'file': {
             'level': 'INFO',
             'class': 'logging.FileHandler',
-            'filename': '/opt/otica/logs/django.log',
+            'filename': os.path.join(LOG_DIR, 'django.log'),
+            'formatter': 'verbose',
+        },
+        'console': {
+            'level': 'INFO',
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple',
         },
     },
     'root': {
-        'handlers': ['file'],
+        'handlers': ['file', 'console'],
         'level': 'INFO',
     },
-} 
+    'loggers': {
+        'django': {
+            'handlers': ['file', 'console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+    },
+}
+
+# Compressor settings para otimização de assets
+COMPRESS_ENABLED = True
+COMPRESS_OFFLINE = True
+COMPRESS_CSS_FILTERS = [
+    'compressor.filters.css_default.CssAbsoluteFilter',
+    'compressor.filters.cssmin.rCSSMinFilter',
+]
+COMPRESS_JS_FILTERS = [
+    'compressor.filters.jsmin.JSMinFilter',
+]
+
+# WhiteNoise settings para servir arquivos estáticos
+# Usar storage padrão para evitar problemas durante o deploy
+STATICFILES_STORAGE = 'whitenoise.storage.StaticFilesStorage' 

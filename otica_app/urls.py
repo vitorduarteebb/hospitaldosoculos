@@ -17,6 +17,11 @@ router.register(r'folha-pagamento', views.FolhaPagamentoViewSet, basename='folha
 router.register(r'relatorios-financeiros', views.RelatorioFinanceiroViewSet, basename='relatorio-financeiro')
 
 urlpatterns = [
+    # Health Checks
+    path('health/', views.health_check, name='health-check'),
+    path('health/db/', views.health_db, name='health-db'),
+    path('health/cache/', views.health_cache, name='health-cache'),
+    
     # Auth
     path('auth/login/', views.login_view, name='login'),
     path('auth/logout/', views.logout_view, name='logout'),

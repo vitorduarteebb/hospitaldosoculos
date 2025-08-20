@@ -1,3 +1,5 @@
+# Sistema de Ótica - .gitignore para Produção
+
 # Python
 __pycache__/
 *.py[cod]
@@ -16,6 +18,7 @@ parts/
 sdist/
 var/
 wheels/
+share/python-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
@@ -25,9 +28,10 @@ MANIFEST
 *.log
 local_settings.py
 db.sqlite3
-db.sqlite3-journal
+db.sqlite3-*
 media/
 staticfiles/
+static/
 
 # Virtual Environment
 venv/
@@ -42,15 +46,26 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 lerna-debug.log*
+.pnpm-debug.log*
 
-# React
+# Build outputs
 build/
 dist/
+.next/
+out/
+.nuxt/
+.vuepress/dist
+.serverless/
+.fusebox/
+.dynamodb/
+
+# Environment variables
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+production.env
 
 # IDE
 .vscode/
@@ -58,6 +73,8 @@ dist/
 *.swp
 *.swo
 *~
+.DS_Store
+Thumbs.db
 
 # OS
 .DS_Store
@@ -68,19 +85,13 @@ dist/
 ehthumbs.db
 Thumbs.db
 
-# Backup files
-*.bak
-*.backup
-*.tmp
-
-# Database
-*.db
-*.sqlite
-*.sqlite3
-
 # Logs
 logs/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
 
 # Runtime data
 pids/
@@ -90,6 +101,7 @@ pids/
 
 # Coverage directory used by tools like istanbul
 coverage/
+*.lcov
 
 # nyc test coverage
 .nyc_output
@@ -122,23 +134,81 @@ jspm_packages/
 .cache
 .parcel-cache
 
-# next.js build output
+# Next.js build output
 .next
 
-# nuxt.js build output
+# Nuxt.js build / generate output
 .nuxt
+dist
 
-# vuepress build output
-.vuepress/dist
+# Gatsby files
+.cache/
+public
 
-# Serverless directories
-.serverless/
+# Storybook build outputs
+.out
+.storybook-out
 
-# FuseBox cache
-.fusebox/
+# Temporary folders
+tmp/
+temp/
 
-# DynamoDB Local files
-.dynamodb/
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# TernJS port file
-.tern-port 
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup files
+*.backup
+*.bak
+*.old
+*.orig
+
+# Test files
+.coverage
+.pytest_cache/
+.tox/
+.nox/
+htmlcov/
+.coverage.*
+coverage.xml
+*.cover
+.hypothesis/
+
+# Production specific
+production/
+deploy_production.sh
+cleanup_production.sh
+gunicorn.conf.py
+nginx.conf
+otica.service
+
+# Security
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Monitoring
+*.pid
+*.sock
+
+# Cache
+.cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local development
+local_settings.py
+settings_local.py 

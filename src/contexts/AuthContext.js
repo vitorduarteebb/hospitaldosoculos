@@ -15,6 +15,7 @@ export const useAuth = () => {
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -22,14 +23,21 @@ export const AuthProvider = ({ children }) => {
     const userData = localStorage.getItem('user');
 
     if (token && userData) {
-      api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      setUser(JSON.parse(userData));
+      try {
+        api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+        setUser(JSON.parse(userData));
+      } catch (error) {
+        console.error('Erro ao carregar dados do usuário:', error);
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+      }
     }
     setLoading(false);
   }, []);
 
   const login = async (username, password) => {
     try {
+      setError(null);
       const response = await api.post('/api/auth/login/', { username, password });
       const { token, user: userData } = response.data;
       
@@ -48,12 +56,15 @@ export const AuthProvider = ({ children }) => {
       }
     } catch (error) {
       console.error('Falha no login:', error);
-      throw error;
+      const errorMessage = error.response?.data?.error || 'Erro ao fazer login. Tente novamente.';
+      setError(errorMessage);
+      throw new Error(errorMessage);
     }
   };
 
   const logout = () => {
     setUser(null);
+    setError(null);
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     delete api.defaults.headers.common['Authorization'];
@@ -65,6 +76,7 @@ export const AuthProvider = ({ children }) => {
     login,
     logout,
     loading,
+    error,
     isAuthenticated: !!user,
     isAdmin: user?.role === 'admin',
     isGerente: user?.role === 'gerente'

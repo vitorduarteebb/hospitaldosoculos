@@ -62,8 +62,9 @@ const FinanceiroContasReceber = () => {
             if (filtros.data_fim) params.data_vencimento_fim = filtros.data_fim;
             if (filtros.busca) params.search = filtros.busca;
             const res = await api.get('/api/contas-receber/', { params });
-            setContas(res.data);
+            setContas(Array.isArray(res.data) ? res.data : []);
         } catch (e) {
+            console.error('Erro ao buscar contas:', e);
             setContas([]);
         } finally {
             setLoading(false);
@@ -73,8 +74,9 @@ const FinanceiroContasReceber = () => {
     const fetchClientes = async () => {
         try {
             const res = await api.get('/api/clientes/');
-            setClientes(res.data);
+            setClientes(Array.isArray(res.data) ? res.data : []);
         } catch (e) {
+            console.error('Erro ao buscar clientes:', e);
             setClientes([]);
         }
     };

@@ -937,3 +937,75 @@ def resumo_contas(request):
     }
     
     return Response(data) 
+
+# Health Check Views
+@api_view(['GET'])
+@permission_classes([permissions.AllowAny])
+def health_check(request):
+    """Verificação de saúde do sistema"""
+    try:
+        # Verificar conexão com banco
+        from django.db import connection
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        
+        # Verificar se usuários existem
+        user_count = User.objects.count()
+        
+        return Response({
+            'status': 'healthy',
+            'timestamp': timezone.now(),
+            'database': 'connected',
+            'user_count': user_count,
+            'version': '1.0.0'
+        })
+    except Exception as e:
+        return Response({
+            'status': 'unhealthy',
+            'timestamp': timezone.now(),
+            'error': str(e)
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+@api_view(['GET'])
+@permission_classes([permissions.AllowAny])
+def health_db(request):
+    """Verificação específica do banco de dados"""
+    try:
+        from django.db import connection
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        
+        return Response({
+            'status': 'healthy',
+            'database': 'connected',
+            'timestamp': timezone.now()
+        })
+    except Exception as e:
+        return Response({
+            'status': 'unhealthy',
+            'database': 'disconnected',
+            'error': str(e),
+            'timestamp': timezone.now()
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+@api_view(['GET'])
+@permission_classes([permissions.AllowAny])
+def health_cache(request):
+    """Verificação do cache (se configurado)"""
+    try:
+        from django.core.cache import cache
+        cache.set('health_check', 'ok', 10)
+        cache_value = cache.get('health_check')
+        
+        return Response({
+            'status': 'healthy',
+            'cache': 'working',
+            'timestamp': timezone.now()
+        })
+    except Exception as e:
+        return Response({
+            'status': 'unhealthy',
+            'cache': 'not_working',
+            'error': str(e),
+            'timestamp': timezone.now()
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR) 

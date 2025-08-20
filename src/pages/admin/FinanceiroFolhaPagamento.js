@@ -46,8 +46,9 @@ const FinanceiroFolhaPagamento = () => {
             if (filtros.mes) params.mes_referencia = filtros.mes;
             if (filtros.busca) params.search = filtros.busca;
             const res = await api.get('/api/folha-pagamento/', { params });
-            setFolhas(res.data);
+            setFolhas(Array.isArray(res.data) ? res.data : []);
         } catch (e) {
+            console.error('Erro ao buscar folhas:', e);
             setFolhas([]);
         } finally {
             setLoading(false);
@@ -57,8 +58,9 @@ const FinanceiroFolhaPagamento = () => {
     const fetchFuncionarios = async () => {
         try {
             const res = await api.get('/api/funcionarios/');
-            setFuncionarios(res.data);
+            setFuncionarios(Array.isArray(res.data) ? res.data : []);
         } catch (e) {
+            console.error('Erro ao buscar funcionários:', e);
             setFuncionarios([]);
         }
     };

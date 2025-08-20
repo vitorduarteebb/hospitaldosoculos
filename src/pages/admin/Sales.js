@@ -40,8 +40,10 @@ const Sales = () => {
     setLoading(true);
     try {
       const response = await api.get('/api/sales/', { params: filters });
-      setSales(response.data.results || response.data || []);
+      setSales(Array.isArray(response.data.results || response.data) ? (response.data.results || response.data) : []);
     } catch (error) {
+      console.error('Erro ao carregar vendas:', error);
+      setSales([]);
       toast.error('Erro ao carregar vendas');
     } finally {
       setLoading(false);
@@ -51,8 +53,10 @@ const Sales = () => {
   const fetchProducts = async () => {
     try {
       const response = await api.get('/api/products/');
-      setProducts(response.data.results || response.data || []);
+      setProducts(Array.isArray(response.data.results || response.data) ? (response.data.results || response.data) : []);
     } catch (error) {
+      console.error('Erro ao carregar produtos:', error);
+      setProducts([]);
       toast.error('Erro ao carregar produtos');
     }
   };
@@ -60,8 +64,10 @@ const Sales = () => {
   const fetchSellers = async () => {
     try {
       const response = await api.get('/api/sellers/');
-      setSellers(response.data.results || response.data || []);
+      setSellers(Array.isArray(response.data.results || response.data) ? (response.data.results || response.data) : []);
     } catch (error) {
+      console.error('Erro ao carregar vendedores:', error);
+      setSellers([]);
       toast.error('Erro ao carregar vendedores');
     }
   };
@@ -69,8 +75,9 @@ const Sales = () => {
   const fetchClientes = async () => {
     try {
       const res = await api.get('/api/clientes/');
-      setClientes(res.data.results || res.data);
+      setClientes(Array.isArray(res.data.results || res.data) ? (res.data.results || res.data) : []);
     } catch (e) {
+      console.error('Erro ao buscar clientes:', e);
       setClientes([]);
     }
   };

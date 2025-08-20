@@ -73,8 +73,9 @@ const FinanceiroContasPagar = () => {
             if (filtros.data_fim) params.data_vencimento_fim = filtros.data_fim;
             if (filtros.busca) params.search = filtros.busca;
             const res = await api.get('/api/contas-pagar/', { params });
-            setContas(res.data);
+            setContas(Array.isArray(res.data) ? res.data : []);
         } catch (e) {
+            console.error('Erro ao buscar contas:', e);
             setContas([]);
         } finally {
             setLoading(false);
@@ -84,8 +85,9 @@ const FinanceiroContasPagar = () => {
     const fetchFornecedores = async () => {
         try {
             const res = await api.get('/api/fornecedores/');
-            setFornecedores(res.data);
+            setFornecedores(Array.isArray(res.data) ? res.data : []);
         } catch (e) {
+            console.error('Erro ao buscar fornecedores:', e);
             setFornecedores([]);
         }
     };
@@ -93,8 +95,9 @@ const FinanceiroContasPagar = () => {
     const fetchFuncionarios = async () => {
         try {
             const res = await api.get('/api/funcionarios/');
-            setFuncionarios(res.data);
+            setFuncionarios(Array.isArray(res.data) ? res.data : []);
         } catch (e) {
+            console.error('Erro ao buscar funcionários:', e);
             setFuncionarios([]);
         }
     };

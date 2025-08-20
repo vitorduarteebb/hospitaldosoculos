@@ -53,8 +53,9 @@ const FinanceiroFuncionarios = () => {
             if (filtros.ativo) params.ativo = filtros.ativo;
             if (filtros.busca) params.search = filtros.busca;
             const res = await api.get('/api/funcionarios/', { params });
-            setFuncionarios(res.data);
+            setFuncionarios(Array.isArray(res.data) ? res.data : []);
         } catch (e) {
+            console.error('Erro ao buscar funcionários:', e);
             setFuncionarios([]);
         } finally {
             setLoading(false);

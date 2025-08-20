@@ -36,8 +36,9 @@ const FinanceiroFornecedores = () => {
             const params = {};
             if (filtros.busca) params.search = filtros.busca;
             const res = await api.get('/api/fornecedores/', { params });
-            setFornecedores(res.data);
+            setFornecedores(Array.isArray(res.data) ? res.data : []);
         } catch (e) {
+            console.error('Erro ao buscar fornecedores:', e);
             setFornecedores([]);
         } finally {
             setLoading(false);
